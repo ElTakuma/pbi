@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Prérequis · Data Analyst Power BI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0e0f13;
+  --surface: #16181f;
+  --surface2: #1e2028;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8e9ef;
+  --muted: #7a7d8e;
+  --accent: #6c8eff;
+  --accent2: #a78bfa;
+  --gold: #f4c84a;
+  --green: #4ade80;
+  --red: #f87171;
+  --amber: #fb923c;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+/* LAYOUT */
+#app { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== WELCOME ===== */
+.welcome-hero { text-align: center; padding: 3rem 0 2.5rem; }
+.hero-eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-family: var(--font-mono); margin-bottom: 1rem; }
+.hero-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 600; line-height: 1.15; color: var(--text); margin-bottom: 1rem; }
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-sub { font-size: 15px; color: var(--muted); max-width: 520px; margin: 0 auto 2rem; line-height: 1.7; }
+.stats-row { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 40px; padding: 6px 16px; font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
+.stat-chip strong { color: var(--text); font-weight: 500; }
+
+.domains-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 2.5rem; }
+.domain-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; transition: border-color 0.2s; }
+.domain-card:hover { border-color: var(--border2); }
+.domain-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.domain-info strong { font-size: 13px; font-weight: 500; color: var(--text); display: block; }
+.domain-info span { font-size: 11px; color: var(--muted); }
+.domain-count { margin-left: auto; font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+.btn-start { background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 14px 36px; font-size: 15px; font-weight: 500; font-family: var(--font-body); cursor: pointer; transition: opacity 0.2s, transform 0.15s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-start:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* ===== QUIZ ===== */
+.quiz-topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 1.75rem; position: sticky; top: 0; background: var(--bg); padding: 1rem 0; z-index: 10; border-bottom: 1px solid var(--border); }
+.progress-info { font-size: 12px; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
+.progress-track { flex: 1; height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.4s ease; }
+.timer-badge { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; white-space: nowrap; }
+.timer-badge.warn { color: var(--amber); border-color: rgba(251,146,60,0.35); }
+.timer-badge.danger { color: var(--red); border-color: rgba(248,113,113,0.35); animation: pulse-red 1s infinite; }
+@keyframes pulse-red { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.cat-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--font-mono); padding: 4px 10px; border-radius: 20px; margin-bottom: 1rem; }
+.diff-tag { font-size: 11px; font-family: var(--font-mono); color: var(--muted); margin-left: 8px; }
+
+.q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.25rem; }
+.q-text { font-size: 16px; font-weight: 400; color: var(--text); line-height: 1.65; margin-bottom: 1.25rem; }
+.q-text strong { color: var(--gold); font-weight: 500; }
+.q-code { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-family: var(--font-mono); font-size: 13px; color: #a5b4fc; line-height: 1.7; margin-bottom: 1.25rem; white-space: pre-wrap; overflow-x: auto; }
+.q-code .kw { color: #f4c84a; }
+.q-code .fn { color: #6c8eff; }
+.q-code .str { color: #4ade80; }
+.q-code .num { color: #fb923c; }
+.q-code .cmt { color: #4a4f63; font-style: italic; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px; text-align: left; font-size: 14px; color: var(--text); cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; gap: 12px; transition: border-color 0.15s, background 0.15s; }
+.opt:hover:not(:disabled) { border-color: var(--border2); background: rgba(108,142,255,0.06); }
+.opt.selected { border-color: var(--accent); background: rgba(108,142,255,0.1); color: var(--accent); }
+.opt.correct { border-color: var(--green); background: rgba(74,222,128,0.08); color: var(--green); }
+.opt.wrong { border-color: var(--red); background: rgba(248,113,113,0.08); color: var(--red); }
+.opt:disabled { cursor: default; }
+.opt-letter { width: 24px; height: 24px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font-size: 11px; font-family: var(--font-mono); font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.opt.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+.opt.correct .opt-letter { background: var(--green); color: #000; border-color: var(--green); }
+.opt.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+
+.feedback { margin-top: 1rem; padding: 12px 16px; border-radius: var(--radius); font-size: 13px; line-height: 1.6; }
+.feedback.ok { background: rgba(74,222,128,0.07); border: 1px solid rgba(74,222,128,0.2); color: #86efac; }
+.feedback.ko { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); color: #fca5a5; }
+
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+.btn { border-radius: var(--radius); padding: 10px 22px; font-size: 13px; font-weight: 500; font-family: var(--font-body); cursor: pointer; transition: opacity 0.15s, transform 0.12s; border: 1px solid; }
+.btn:hover { opacity: 0.82; transform: translateY(-1px); }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: #000; }
+
+/* SQL SIMULATOR */
+.sql-sim { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.25rem; }
+.sql-sim-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 14px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.sql-sim-header span { color: var(--accent); }
+.sql-sim textarea { width: 100%; background: transparent; border: none; outline: none; color: #a5b4fc; font-family: var(--font-mono); font-size: 13px; padding: 14px; resize: vertical; min-height: 80px; line-height: 1.6; }
+.sql-run-btn { margin: 0 14px 10px; background: rgba(108,142,255,0.12); border: 1px solid rgba(108,142,255,0.25); color: var(--accent); border-radius: 6px; padding: 6px 16px; font-size: 12px; font-family: var(--font-mono); cursor: pointer; }
+.sql-run-btn:hover { background: rgba(108,142,255,0.2); }
+.sql-result { border-top: 1px solid var(--border); padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-height: 40px; }
+.sql-result table { width: 100%; border-collapse: collapse; color: var(--text); }
+.sql-result th { color: var(--accent); font-weight: 500; text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--border); }
+.sql-result td { padding: 4px 10px 4px 0; color: var(--muted); }
+.sql-result .ok { color: var(--green); }
+.sql-result .err { color: var(--red); }
+
+/* ===== RESULTS ===== */
+.results-hero { text-align: center; padding: 2.5rem 0 2rem; }
+.score-circle { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid; }
+.score-circle .pct { font-size: 32px; font-weight: 600; font-family: var(--font-display); line-height: 1; }
+.score-circle .lbl { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+.verdict-box { display: inline-block; padding: 8px 20px; border-radius: 40px; font-size: 13px; font-weight: 500; margin-bottom: 1.5rem; }
+
+.domain-bars { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+.domain-bars h3 { font-size: 13px; font-weight: 500; color: var(--muted); font-family: var(--font-mono); margin-bottom: 1rem; letter-spacing: 0.05em; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: var(--muted); width: 170px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+.bar-score { font-size: 12px; font-family: var(--font-mono); color: var(--muted); width: 40px; text-align: right; }
+
+.reco-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+@media(max-width:600px){ .reco-cards { grid-template-columns: 1fr; } }
+.reco-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.reco-card h4 { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 6px; letter-spacing: 0.05em; }
+.reco-card p { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+.results-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
+
+/* REVIEW */
+.review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+.review-items { display: flex; flex-direction: column; gap: 8px; }
+.rev-item { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; border-left: 3px solid; }
+.rev-item.pass { border-color: var(--green); }
+.rev-item.fail { border-color: var(--red); }
+.rev-item.skip { border-color: var(--muted); }
+.rev-q { font-size: 13px; color: var(--text); margin-bottom: 6px; }
+.rev-ans { font-size: 12px; font-family: var(--font-mono); }
+.rev-ans .ok-txt { color: var(--green); }
+.rev-ans .ko-txt { color: var(--red); }
+
+/* DIFFICULTY INDICATORS */
+.diff-dots { display: inline-flex; gap: 3px; margin-left: 8px; }
+.diff-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* MARKDOWN */
+.md-content p { margin-bottom: 0.5em; }
+.md-content code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-hero">
+    <div class="hero-eyebrow">Évaluation des prérequis</div>
+    <h1 class="hero-title">Data Analyst<br><em>Power BI</em></h1>
+    <p class="hero-sub">Ce test mesure vos bases avant la formation. Les questions progressent du niveau fondamental au niveau avancé.</p>
+    <div class="stats-row">
+      <div class="stat-chip"><strong>40</strong> questions</div>
+      <div class="stat-chip"><strong>45</strong> minutes</div>
+      <div class="stat-chip"><strong>5</strong> domaines</div>
+      <div class="stat-chip">Difficulté <strong>progressive</strong></div>
+    </div>
+  </div>
+  <div class="domains-grid" id="domains-grid"></div>
+  <div style="text-align:center">
+    <button class="btn-start" onclick="startTest()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l6 4-6 4V4z" fill="currentColor"/></svg>
+      Commencer le test
+    </button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-topbar">
+    <span class="progress-info" id="q-counter">1 / 40</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:2.5%"></div></div>
+    <div class="timer-badge" id="timer">45:00</div>
+  </div>
+  <div style="margin-bottom:1rem">
+    <span class="cat-tag" id="cat-tag"></span>
+    <span class="diff-tag" id="diff-tag"></span>
+  </div>
+  <div class="q-card">
+    <div class="q-text md-content" id="q-text"></div>
+    <div class="q-code" id="q-code" style="display:none"></div>
+    <div id="sql-sim-wrap" style="display:none"></div>
+    <div class="opts" id="q-opts"></div>
+    <div class="feedback" id="feedback" style="display:none"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" id="btn-skip" onclick="skipQ()">Passer →</button>
+    <button class="btn btn-accent" id="btn-next" onclick="nextQ()" style="display:none">Suivant →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="results-hero">
+    <div class="score-circle" id="score-circle">
+      <span class="pct" id="score-pct">0%</span>
+      <span class="lbl" id="score-lbl"></span>
+    </div>
+    <div class="verdict-box" id="verdict-box"></div>
+  </div>
+  <div class="domain-bars">
+    <h3>RÉSULTATS PAR DOMAINE</h3>
+    <div id="domain-bars-content"></div>
+  </div>
+  <div class="reco-cards" id="reco-cards"></div>
+  <div class="results-actions">
+    <button class="btn btn-gold" onclick="generatePDF()">⬇ Télécharger le rapport PDF</button>
+    <button class="btn btn-ghost" onclick="showReview()">Revoir les réponses</button>
+    <button class="btn btn-ghost" onclick="restartTest()">Recommencer</button>
+  </div>
+</div>
+
+<!-- REVIEW -->
+<div id="screen-review" class="screen">
+  <div class="review-header">
+    <button class="btn btn-ghost" onclick="showResults()">← Retour</button>
+    <span style="font-size:15px;font-weight:500">Correction détaillée</span>
+  </div>
+  <div class="review-items" id="review-items"></div>
+</div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const DOMAINS = [
+  { name: "Excel & données", color: "#6c8eff", dot: "#6c8eff" },
+  { name: "SQL & bases de données", color: "#4ade80", dot: "#4ade80" },
+  { name: "Modélisation & stats", color: "#f4c84a", dot: "#f4c84a" },
+  { name: "DAX & Power BI", color: "#f87171", dot: "#f87171" },
+  { name: "Visualisation & reporting", color: "#a78bfa", dot: "#a78bfa" }
+];
+
+const DIFFICULTY = [
+  "Très facile","Très facile","Facile","Facile","Facile","Facile","Facile","Facile",
+  "Moyen","Moyen","Moyen","Moyen","Moyen","Moyen","Moyen","Moyen",
+  "Avancé","Avancé","Avancé","Avancé","Avancé","Avancé","Avancé","Avancé",
+  "Expert","Expert","Expert","Expert","Expert","Expert","Expert","Expert",
+  "Expert+","Expert+","Expert+","Expert+","Expert+","Expert+","Expert+","Expert+"
+];
+
+const QUESTIONS = [
+// ── Q1 Très facile ── Excel
+{ d:0, q:"Quel raccourci clavier applique un filtre automatique sur une plage de données dans Excel ?", opts:["Ctrl + F","Ctrl + Shift + L","Alt + F","Ctrl + H"], ans:1, exp:"**Ctrl + Shift + L** bascule les filtres automatiques sur la ligne d'en-tête de la plage sélectionnée." },
+
+// ── Q2 Très facile ── SQL
+{ d:1, q:"Quelle instruction SQL permet de récupérer toutes les colonnes d'une table `Clients` ?", code:"-- Complétez la requête\n____ * FROM Clients;", opts:["GET","FETCH","SELECT","RETRIEVE"], ans:2, exp:"**SELECT** est le mot-clé SQL standard pour interroger des données. `SELECT * FROM Clients` retourne toutes les lignes et colonnes." },
+
+// ── Q3 Facile ── Excel
+{ d:0, q:"La formule `=SI(A1>100;\"Élevé\";\"Normal\")` renvoie :", opts:["Élevé si A1 est supérieur à 100, sinon Normal","Normal uniquement","Une erreur si A1 est vide","Élevé uniquement"], ans:0, exp:"La fonction **SI** (IF) teste une condition logique. Ici : si A1 > 100 → \"Élevé\", sinon → \"Normal\"." },
+
+// ── Q4 Facile ── SQL
+{ d:1, q:"Que fait la clause `ORDER BY montant DESC` dans une requête SELECT ?", opts:["Filtre les montants négatifs","Trie les résultats par montant du plus grand au plus petit","Regroupe les lignes par montant","Supprime les doublons de montant"], ans:1, exp:"**ORDER BY col DESC** trie les résultats par ordre décroissant. ASC (par défaut) trie de façon croissante." },
+
+// ── Q5 Facile ── Excel
+{ d:0, q:"À quoi sert la poignée de recopie (petit carré en bas à droite d'une cellule) ?", opts:["Protéger la cellule","Copier la formule ou la valeur vers les cellules adjacentes","Fusionner des cellules","Insérer un graphique"], ans:1, exp:"La **poignée de recopie** permet d'étirer une formule ou une série (dates, nombres) sur des cellules voisines en glissant." },
+
+// ── Q6 Facile ── Modélisation
+{ d:2, q:"Qu'est-ce qu'une clé primaire (Primary Key) dans une table de base de données ?", opts:["Un champ chiffré","Un identifiant unique et non nul pour chaque enregistrement","Un index de performance optionnel","Un champ de type date uniquement"], ans:1, exp:"La **clé primaire** identifie de façon unique chaque ligne d'une table. Elle ne peut pas être NULL ni dupliquée." },
+
+// ── Q7 Facile ── DAX/PBI
+{ d:3, q:"Dans Power BI, quelle vue permet de créer des relations entre tables ?", opts:["Vue Rapport","Vue Données","Vue Modèle","Vue Requête"], ans:2, exp:"La **Vue Modèle** (Model View) affiche le diagramme des tables et permet de créer/modifier les relations par glisser-déposer." },
+
+// ── Q8 Facile ── Visu
+{ d:4, q:"Quel type de graphique est le plus adapté pour comparer des valeurs entre plusieurs catégories ?", opts:["Graphique en courbes","Graphique en barres ou histogramme","Nuage de points","Carte choroplèthe"], ans:1, exp:"Le **graphique en barres** (ou histogramme pour les distributions) est optimal pour comparer des valeurs discrètes entre catégories." },
+
+// ── Q9 Moyen ── Excel
+{ d:0, q:"Quelle est la différence entre `=SOMME($A$1:$A$10)` et `=SOMME(A1:A10)` lors de la recopie de la formule vers le bas ?", opts:["Aucune différence","La version avec $ bloque les références et elles ne changent pas lors de la recopie","La version sans $ est plus précise","La version avec $ s'applique à toutes les feuilles"], ans:1, exp:"Le signe **$** fixe la référence (absolue). `$A$1` reste `$A$1` quelle que soit la direction de recopie. Sans $, les références sont relatives et s'adaptent." },
+
+// ── Q10 Moyen ── SQL
+{ d:1, q:"Que retourne cette requête ?", code:"SELECT departement, COUNT(*) AS nb_employes\nFROM Employes\nGROUP BY departement\nHAVING COUNT(*) > 5\nORDER BY nb_employes DESC;", opts:["Tous les employés avec leur département","Les départements ayant plus de 5 employés, triés par effectif décroissant","Les 5 premiers départements","Les employés dont le département a exactement 5 personnes"], ans:1, exp:"**GROUP BY** agrège par département, **HAVING COUNT(*) > 5** garde seulement ceux avec plus de 5 employés, **ORDER BY DESC** trie du plus grand au plus petit." },
+
+// ── Q11 Moyen ── Modélisation
+{ d:2, q:"Dans un schéma en étoile, quelle affirmation est correcte ?", opts:["La table des faits contient les descriptions textuelles","Les tables de dimension contiennent les clés étrangères","La table des faits contient les mesures numériques et les FK vers les dimensions","Un schéma en étoile peut avoir plusieurs tables de faits centrales"], ans:2, exp:"Dans un **star schema** : la table des faits stocke les métriques (montants, quantités) + les FK. Les dimensions stockent les attributs descriptifs (noms, catégories, dates)." },
+
+// ── Q12 Moyen ── DAX/PBI
+{ d:3, q:"Quelle mesure DAX calcule le chiffre d'affaires total ?", code:"// Complétez la mesure DAX\nCA Total = ___(Ventes[Montant])", opts:["COUNT","AVERAGE","SUM","MAX"], ans:2, exp:"**SUM('Table'[Colonne])** additionne toutes les valeurs numériques d'une colonne. C'est la mesure DAX la plus courante pour les totaux." },
+
+// ── Q13 Moyen ── SQL
+{ d:1, q:"Quelle jointure retourne TOUTES les lignes de la table gauche, même sans correspondance à droite ?", opts:["INNER JOIN","RIGHT JOIN","FULL OUTER JOIN","LEFT JOIN"], ans:3, exp:"**LEFT JOIN** (ou LEFT OUTER JOIN) retourne toutes les lignes de la table de gauche. Les colonnes de droite sont NULL si aucune correspondance n'existe." },
+
+// ── Q14 Moyen ── Visu
+{ d:4, q:"Le ratio signal/bruit en data visualisation désigne :", opts:["La vitesse d'affichage d'un rapport","La proportion d'éléments porteurs d'information utile par rapport aux éléments décoratifs","Le nombre de couleurs utilisées","La résolution des images dans un rapport"], ans:1, exp:"Le ratio **signal/bruit** (Tufte) mesure la quantité d'information réelle vs les éléments inutiles (bordures, grilles lourdes, décorations). Un bon visuel maximise le signal." },
+
+// ── Q15 Moyen ── Excel
+{ d:0, q:"La fonction `INDEX(EQUIV(...))` est préférée à `RECHERCHEV` dans les cas suivants :", opts:["Jamais, RECHERCHEV est toujours meilleure","Quand on cherche à gauche de la colonne de recherche ou sur des plages dynamiques","Quand la plage contient moins de 100 lignes","Quand on travaille avec des dates uniquement"], ans:1, exp:"**INDEX/MATCH** (INDEX/EQUIV) n'est pas limité à la première colonne : on peut chercher dans n'importe quel sens. De plus, il est plus performant sur de grandes plages." },
+
+// ── Q16 Moyen ── Modélisation
+{ d:2, q:"La normalisation d'une base de données en 3NF (3ème forme normale) vise principalement à :", opts:["Accélérer les requêtes SELECT","Éliminer les redondances et les dépendances transitives pour garantir l'intégrité","Compresser les données stockées","Simplifier la syntaxe SQL"], ans:1, exp:"La **3NF** élimine les dépendances transitives (colonne dépendant d'une autre colonne non-clé). Elle garantit qu'une donnée est stockée à un seul endroit." },
+
+// ── Q17 Avancé ── SQL
+{ d:1, q:"Quelle requête SQL utilise une fenêtre analytique (window function) ?", code:"-- Laquelle est correcte ?\nA) SELECT SUM(montant) FROM ventes GROUP BY region\nB) SELECT montant, SUM(montant) OVER (PARTITION BY region ORDER BY date) FROM ventes\nC) SELECT region, AVG(montant) FROM ventes WHERE region != 'Nord'\nD) SELECT TOP 10 * FROM ventes ORDER BY montant DESC", opts:["A","B","C","D"], ans:1, exp:"**OVER (PARTITION BY … ORDER BY …)** est la syntaxe des **window functions**. Elles calculent un résultat pour chaque ligne en tenant compte d'une \"fenêtre\" de lignes, sans agréger." },
+
+// ── Q18 Avancé ── DAX/PBI
+{ d:3, q:"Quelle est la différence entre le contexte de ligne et le contexte de filtre en DAX ?", opts:["Ce sont deux noms pour la même chose","Le contexte de ligne s'applique ligne par ligne (colonnes calculées), le contexte de filtre est créé par CALCULATE et les visuels","Le contexte de ligne ne s'applique qu'aux mesures","Le contexte de filtre ne peut pas être modifié"], ans:1, exp:"**Contexte de ligne** : chaque ligne évaluée dans une colonne calculée ou FILTER. **Contexte de filtre** : ensemble des filtres actifs (slicers, visuels, CALCULATE) lors du calcul d'une mesure." },
+
+// ── Q19 Avancé ── Excel
+{ d:0, q:"Quelle formule Excel calcule la moyenne des ventes uniquement pour la région 'Est' et le produit 'A' ?", opts:["=MOYENNE.SI(D:D;\"Est\";C:C;\"A\";B:B)","=MOYENNE.SI.ENS(B:B;D:D;\"Est\";C:C;\"A\")","=SOMME.SI.ENS(B:B;D:D;\"Est\";C:C;\"A\")/NB.SI(D:D;\"Est\")","=AVERAGEIF(D:D;\"Est\")"], ans:1, exp:"**MOYENNE.SI.ENS** (AVERAGEIFS) calcule la moyenne selon plusieurs critères. Syntaxe : `=MOYENNE.SI.ENS(plage_moy; plage_crit1; crit1; plage_crit2; crit2)`." },
+
+// ── Q20 Avancé ── Modélisation
+{ d:2, q:"Un Data Warehouse utilise un schéma en flocon (snowflake schema) plutôt qu'en étoile quand :", opts:["On veut maximiser la vitesse des requêtes","On normalise les dimensions en sous-dimensions pour réduire la redondance au détriment de la simplicité des requêtes","On n'a qu'une seule table de faits","On utilise Power BI plutôt que SQL Server"], ans:1, exp:"Le **snowflake schema** normalise les tables de dimension (ex: Produit → Catégorie → Sous-catégorie). Avantage : moins de redondance. Inconvénient : requêtes plus complexes avec davantage de jointures." },
+
+// ── Q21 Avancé ── Visu
+{ d:4, q:"La préattention en visualisation de données désigne :", opts:["La phase de chargement des données","Le traitement visuel inconscient et instantané de certains attributs (couleur, forme, taille) avant toute analyse consciente","La validation des données avant affichage","L'étape de design avant développement"], ans:1, exp:"Les **attributs préattentifs** (couleur, taille, orientation, mouvement) sont détectés en < 250ms sans effort cognitif. Les utiliser pour guider l'œil vers l'information critique est fondamental." },
+
+// ── Q22 Avancé ── DAX/PBI
+{ d:3, q:"Que fait la fonction DAX `ALL()` dans CALCULATE ?", opts:["Sélectionne toutes les lignes d'une table","Supprime tous les filtres actifs d'une colonne ou table passée en argument","Crée une copie de la table","Calcule une agrégation sur toutes les valeurs"], ans:1, exp:"**ALL(Table)** ou **ALL(Table[Col])** utilisé dans CALCULATE supprime les filtres actifs sur la table/colonne spécifiée. Utilisé pour calculer des pourcentages du total, des ratios, etc." },
+
+// ── Q23 Avancé ── SQL
+{ d:1, q:"Dans une CTE (Common Table Expression), quelle syntaxe est correcte ?", code:"-- Choisissez la bonne syntaxe\n(A) TEMP vendeurs_top AS (SELECT ...)\n(B) WITH vendeurs_top AS (SELECT ... FROM Ventes WHERE montant > 1000)\n    SELECT * FROM vendeurs_top;\n(C) CREATE TEMP TABLE vendeurs_top SELECT * FROM Ventes;\n(D) DEFINE vendeurs_top = SELECT * FROM Ventes;", opts:["A","B","C","D"], ans:1, exp:"La syntaxe **WITH nom_cte AS (requête)** est la bonne syntaxe CTE en SQL standard. Une CTE est une table temporaire nommée utilisable dans la requête principale qui suit." },
+
+// ── Q24 Avancé ── Modélisation
+{ d:2, q:"Le concept de SCD (Slowly Changing Dimension) de type 2 dans un DWH signifie :", opts:["Les dimensions ne changent jamais","On remplace l'enregistrement existant lors d'un changement","On ajoute un nouvel enregistrement avec dates de validité pour conserver l'historique","On supprime les anciennes valeurs automatiquement"], ans:2, exp:"**SCD Type 2** : à chaque changement d'un attribut dimensionnel (ex: déménagement d'un client), on ferme l'enregistrement actuel (date_fin) et on en crée un nouveau (date_début). L'historique est préservé." },
+
+// ── Q25 Expert ── DAX/PBI
+{ d:3, q:"Quelle mesure DAX calcule le pourcentage du CA d'un produit par rapport au total général, en ignorant tout filtre de produit ?", code:"// Complétez la mesure\n% du Total = DIVIDE(\n    [CA Total],\n    CALCULATE([CA Total], ___(Produits[Produit]))\n)", opts:["FILTER","REMOVEFILTERS","ALL","ALLEXCEPT"], ans:2, exp:"**ALL(Produits[Produit])** dans CALCULATE supprime le filtre sur la colonne Produit, forçant le dénominateur à être le CA toutes catégories confondues. DIVIDE gère la division par zéro." },
+
+// ── Q26 Expert ── SQL
+{ d:1, q:"Quel problème cette requête expose-t-elle ?", code:"SELECT c.nom, SUM(v.montant) AS total\nFROM Clients c\nLEFT JOIN Ventes v ON c.id = v.client_id\nGROUP BY c.nom\nHAVING total > 5000\nORDER BY total DESC;", opts:["Aucun problème, la requête est correcte","HAVING ne peut pas référencer un alias défini dans SELECT selon le standard SQL","LEFT JOIN ne fonctionne pas avec GROUP BY","SUM ne fonctionne pas avec des LEFT JOIN"], ans:1, exp:"En SQL standard, **HAVING ne peut pas utiliser un alias de SELECT** (l'ordre logique d'évaluation est : FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY). Il faut écrire `HAVING SUM(v.montant) > 5000`." },
+
+// ── Q27 Expert ── Modélisation
+{ d:2, q:"La différence principale entre OLTP et OLAP est :", opts:["OLTP stocke plus de données qu'OLAP","OLTP est optimisé pour les transactions courantes (INSERT/UPDATE rapides), OLAP pour les analyses agrégées sur de grands volumes historiques","OLAP n'utilise pas SQL","OLTP ne peut pas être utilisé avec Power BI"], ans:1, exp:"**OLTP** (Online Transaction Processing) : nombreuses petites transactions, données normalisées, latence minimale. **OLAP** (Online Analytical Processing) : requêtes complexes agrégées, données dénormalisées ou en étoile, Data Warehouse." },
+
+// ── Q28 Expert ── Excel/Power Query
+{ d:0, q:"Dans Power Query, quelle transformation permet de passer d'un format \"large\" (une colonne par mois) à un format \"long\" (une ligne par mois) ?", opts:["Pivoter les colonnes","Dépivoter les colonnes (Unpivot)","Fusionner les requêtes","Fractionner la colonne"], ans:1, exp:"**Dépivoter** (Unpivot) transforme plusieurs colonnes en paires Attribut/Valeur. Ex : Jan|Feb|Mar → une colonne Mois et une colonne Valeur. Indispensable pour Power BI qui préfère les données longues." },
+
+// ── Q29 Expert ── Visu
+{ d:4, q:"Qu'est-ce que le principe de 'lie factor' introduit par Edward Tufte ?", opts:["Le nombre de mensonges dans un rapport","Le rapport entre la taille visuelle d'un effet dans un graphique et la taille réelle de cet effet dans les données (un lie factor ≠ 1 indique une distorsion)","Le nombre de couleurs trompeuses utilisées","La différence entre deux méthodes de calcul"], ans:1, exp:"Le **Lie Factor** de Tufte = (effet visuel dans le graphique) / (effet réel dans les données). Un LF > 1 exagère, < 1 minimise. Ex : un axe Y ne commençant pas à 0 peut créer un LF élevé." },
+
+// ── Q30 Expert ── DAX/PBI
+{ d:3, q:"Que calcule cette mesure DAX ?", code:"YTD Ventes =\nCALCULATE(\n    [CA Total],\n    DATESYTD('Calendrier'[Date])\n)", opts:["Le chiffre d'affaires du mois en cours","Le chiffre d'affaires depuis le début de l'année jusqu'à la date sélectionnée","Le chiffre d'affaires de l'année précédente","La croissance YoY du CA"], ans:1, exp:"**DATESYTD** (Year-to-Date) retourne un ensemble de dates depuis le 1er janvier jusqu'à la date max du contexte de filtre. Combiné à CALCULATE, il produit un cumul YTD." },
+
+// ── Q31 Expert ── SQL
+{ d:1, q:"Quelle est la différence entre une vue (VIEW) et une table temporaire (#TEMP) en SQL Server ?", opts:["Aucune différence fonctionnelle","Une vue est une requête stockée recalculée à chaque appel (pas de stockage physique), une table temporaire stocke physiquement des données le temps de la session","Une vue est plus rapide dans 100% des cas","Les tables temporaires persistent après la fermeture de session"], ans:1, exp:"**VIEW** : requête nommée, recalculée à chaque SELECT, pas de stockage. **#TEMP TABLE** : données physiquement stockées dans tempdb pour la durée de la session/procédure. Les tables temporaires peuvent être indexées." },
+
+// ── Q32 Expert ── Modélisation
+{ d:2, q:"Dans Power BI, pourquoi faut-il éviter les relations bi-directionnelles (filtrage dans les deux sens) par défaut ?", opts:["Elles ralentissent uniquement l'import","Elles peuvent créer des ambiguïtés de filtrage (chemins de filtre multiples) et des boucles dans le modèle","Power BI ne supporte pas les relations bi-directionnelles","Elles ne fonctionnent qu'avec les mesures DAX"], ans:1, exp:"Les relations **bi-directionnelles** permettent au filtre de se propager dans les deux sens, mais peuvent créer des **ambiguïtés** lorsque plusieurs chemins existent entre tables. À utiliser avec précaution, préférer les mesures CROSSFILTER dans DAX." },
+
+// ── Q33 Expert+ ── DAX avancé
+{ d:3, q:"Que retourne `CALCULATE([CA Total], ALLEXCEPT('Calendrier', 'Calendrier'[Année]))` ?", opts:["Le CA total sans aucun filtre","Le CA total en supprimant tous les filtres sur la table Calendrier SAUF le filtre sur l'année","Le CA de l'année courante uniquement","Une erreur de syntaxe"], ans:1, exp:"**ALLEXCEPT(Table, Col1, Col2…)** supprime tous les filtres de la table sauf ceux sur les colonnes listées. Ici : supprime les filtres de mois/trimestre mais garde le filtre d'année → total de l'année dans le contexte." },
+
+// ── Q34 Expert+ ── SQL avancé
+{ d:1, q:"Quelle est la sortie de cette requête sur les données : Ventes(id, montant) = {(1,100),(2,200),(3,150)} ?", code:"SELECT id, montant,\n       ROW_NUMBER() OVER (ORDER BY montant DESC) AS rang,\n       RANK()       OVER (ORDER BY montant DESC) AS classement\nFROM Ventes;", opts:["rang et classement donnent toujours les mêmes résultats","ROW_NUMBER donne des numéros uniques consécutifs, RANK peut créer des ex-aequo et des trous","RANK ne peut pas être utilisé avec ORDER BY","ROW_NUMBER commence à 0"], ans:1, exp:"**ROW_NUMBER** : numéro unique absolu (1,2,3). **RANK** : gère les ex-aequo (deux valeurs identiques ont le même rang, le suivant est sauté). **DENSE_RANK** gère les ex-aequo sans trous." },
+
+// ── Q35 Expert+ ── Architecture
+{ d:2, q:"Le principe de 'Medallion Architecture' (Bronze/Silver/Gold) dans un Data Lakehouse signifie :", opts:["Trois niveaux de sécurité d'accès aux données","Bronze = données brutes ingérées, Silver = données nettoyées et validées, Gold = données agrégées et prêtes pour le reporting","Trois formats de fichiers différents (CSV/Parquet/Delta)","Une architecture spécifique à Azure uniquement"], ans:1, exp:"La **Medallion Architecture** structure le Data Lake en couches : **Bronze** (données brutes, as-is), **Silver** (nettoyées, déduplicées, enrichies), **Gold** (agrégations métier, prêtes pour Power BI/ML)." },
+
+// ── Q36 Expert+ ── DAX + Time Intelligence
+{ d:3, q:"Pour calculer la croissance Year-over-Year (YoY%) en DAX, quelle combinaison est correcte ?", code:"YoY% =\nDIVIDE(\n    [CA Total] - ___([CA Total], SAMEPERIODLASTYEAR('Cal'[Date])),\n    ___([CA Total], SAMEPERIODLASTYEAR('Cal'[Date]))\n)", opts:["SUM / SUM","CALCULATE / CALCULATE","TOTALYTD / TOTALYTD","FILTER / FILTER"], ans:1, exp:"**CALCULATE([Mesure], SAMEPERIODLASTYEAR(Cal[Date]))** déplace le contexte de filtre à la même période de l'année précédente. DIVIDE gère les cas où le dénominateur est zéro." },
+
+// ── Q37 Expert+ ── SQL + Optimisation
+{ d:1, q:"Parmi ces approches, laquelle améliore le plus les performances d'une requête `SELECT * FROM Ventes WHERE client_id = 123` sur une table de 50 millions de lignes ?", opts:["Ajouter ORDER BY à la fin","Créer un index non-clusterisé sur la colonne client_id","Utiliser SELECT * plutôt que des colonnes spécifiques","Augmenter le MAX() dans la requête"], ans:1, exp:"Un **index non-clusterisé** sur `client_id` permet au moteur SQL de localiser directement les lignes concernées (B-tree lookup) sans scanner toute la table. Réduction de O(n) à O(log n) sur les lectures." },
+
+// ── Q38 Expert+ ── Power BI Advanced
+{ d:3, q:"Dans Power BI Service, quelle fonctionnalité permet à plusieurs développeurs de travailler simultanément sur un même rapport .pbix avec gestion de versions ?", opts:["OneDrive Sync","Power BI Dataflows","Les espaces de travail Premium avec l'intégration Git (Azure DevOps/GitHub)","La publication automatique via Power BI Gateway"], ans:2, exp:"L'**intégration Git** dans Power BI Premium (Fabric) permet de versionner les rapports, de travailler en branches, de faire des pull requests et de gérer les conflits — comme un projet de développement logiciel standard." },
+
+// ── Q39 Expert+ ── Visu + Storytelling
+{ d:4, q:"Dans la méthodologie 'SCR' (Situation-Complication-Résolution) de Barbara Minto adaptée au reporting, comment structurer un dashboard exécutif ?", opts:["Mettre d'abord tous les graphiques, puis le titre","Commencer par le contexte (Situation), montrer l'écart ou le problème (Complication), puis présenter la recommandation/action (Résolution)","Trier les KPIs par ordre alphabétique","Présenter d'abord les données historiques sur 10 ans"], ans:1, exp:"La **pyramide de Minto** adaptée au dashboard : le titre porte le message clé (insight, pas label), le corps montre la situation et la complication avec les données, la conclusion propose une action. Chaque page raconte une histoire." },
+
+// ── Q40 Expert+ ── Architecture globale
+{ d:2, q:"Dans un pipeline de données moderne (ELT vs ETL), quelle est la différence fondamentale et pourquoi ELT est-il favorisé avec Power BI + un Cloud DWH ?", opts:["ELT et ETL sont identiques","ETL transforme avant chargement (hors entrepôt), ELT charge d'abord les données brutes dans le DWH puis transforme avec la puissance de calcul du Cloud — réduisant la latence et simplifiant la reprise sur erreur","ETL est plus récent qu'ELT","ELT ne supporte pas SQL"], ans:1, exp:"**ETL** : Extract → Transform (serveur dédié) → Load. **ELT** : Extract → Load (brut dans le DWH) → Transform (avec le DWH = Snowflake, BigQuery, Synapse). ELT tire parti de la scalabilité cloud et permet de rejouer les transformations sans re-extraction." }
+];
+
+// ===== SQL SIMULATOR =====
+const SQL_DATASETS = {
+  Clients: [
+    {id:1,nom:"Dupont",region:"Nord",ca:12000},
+    {id:2,nom:"Martin",region:"Sud",ca:8500},
+    {id:3,nom:"Leblanc",region:"Est",ca:21000},
+    {id:4,nom:"Moreau",region:"Nord",ca:4500},
+    {id:5,nom:"Bernard",region:"Ouest",ca:17000}
+  ],
+  Ventes: [
+    {id:1,client_id:1,montant:3000,statut:"Validée"},
+    {id:2,client_id:2,montant:1500,statut:"Annulée"},
+    {id:3,client_id:1,montant:9000,statut:"Validée"},
+    {id:4,client_id:3,montant:21000,statut:"Validée"},
+    {id:5,client_id:4,montant:4500,statut:"En attente"},
+    {id:6,client_id:5,montant:17000,statut:"Validée"}
+  ],
+  Employes: [
+    {id:1,nom:"Alice",departement:"Ventes",salaire:4200},
+    {id:2,nom:"Bob",departement:"Ventes",salaire:3800},
+    {id:3,nom:"Carol",departement:"IT",salaire:5500},
+    {id:4,nom:"Dave",departement:"IT",salaire:5200},
+    {id:5,nom:"Eve",departement:"RH",salaire:3900},
+    {id:6,nom:"Frank",departement:"Ventes",salaire:4100},
+    {id:7,nom:"Grace",departement:"IT",salaire:5800}
+  ]
+};
+
+function runSQL(query, outputEl) {
+  try {
+    const q = query.trim().toUpperCase();
+    let table = null, rows = [];
+    for (const t of Object.keys(SQL_DATASETS)) {
+      if (q.includes(t.toUpperCase())) { table = t; break; }
+    }
+    if (!table) { outputEl.innerHTML = '<span class="err">Table non reconnue. Tables disponibles : Clients, Ventes, Employes</span>'; return; }
+    rows = [...SQL_DATASETS[table]];
+    if (q.includes('WHERE')) {
+      const wm = query.match(/WHERE\s+(.+?)(?:GROUP|ORDER|HAVING|LIMIT|;|$)/i);
+      if (wm) {
+        try {
+          const cond = wm[1].trim()
+            .replace(/(\w+)\s*=\s*'([^']+)'/g, (_, col, val) => `row['${col}'] === '${val}'`)
+            .replace(/(\w+)\s*>\s*(\d+)/g, (_, col, val) => `row['${col}'] > ${val}`)
+            .replace(/(\w+)\s*<\s*(\d+)/g, (_, col, val) => `row['${col}'] < ${val}`)
+            .replace(/(\w+)\s*=\s*(\d+)/g, (_, col, val) => `row['${col}'] === ${val}`);
+          rows = rows.filter(row => { try { return eval(cond); } catch(e){ return true; } });
+        } catch(e){}
+      }
+    }
+    if (q.includes('ORDER BY')) {
+      const om = query.match(/ORDER BY\s+(\w+)(?:\s+(ASC|DESC))?/i);
+      if (om) {
+        const col = om[1]; const dir = (om[2]||'ASC').toUpperCase();
+        rows.sort((a,b) => dir==='DESC' ? (b[col]>a[col]?1:-1) : (a[col]>b[col]?1:-1));
+      }
+    }
+    if (q.includes('LIMIT') || q.includes('TOP')) {
+      const lm = query.match(/(?:LIMIT|TOP)\s+(\d+)/i);
+      if (lm) rows = rows.slice(0, parseInt(lm[1]));
+    }
+    if (q.includes('COUNT(*)') && !q.includes('GROUP BY')) {
+      let cnt = rows.length;
+      outputEl.innerHTML = `<table><tr><th>COUNT(*)</th></tr><tr><td>${cnt}</td></tr></table>`;
+      return;
+    }
+    if (!rows.length) { outputEl.innerHTML = '<span class="ok">0 ligne(s) retournée(s)</span>'; return; }
+    const cols = Object.keys(rows[0]);
+    let html = '<table><tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+    rows.slice(0,10).forEach(r => { html += '<tr>' + cols.map(c=>`<td>${r[c]??'NULL'}</td>`).join('') + '</tr>'; });
+    if (rows.length > 10) html += `<tr><td colspan="${cols.length}" style="color:var(--muted)">... +${rows.length-10} lignes</td></tr>`;
+    html += '</table>';
+    outputEl.innerHTML = html;
+  } catch(e) {
+    outputEl.innerHTML = `<span class="err">Erreur : ${e.message}</span>`;
+  }
+}
+
+// ===== STATE =====
+let current = 0;
+let answers = new Array(40).fill(null);
+let timeLeft = 45 * 60;
+let timerInterval = null;
+let answered = false;
+const LS_KEY = 'pbi_test_session';
+
+function saveToLS() {
+  const session = { answers, current, timeLeft, timestamp: Date.now() };
+  localStorage.setItem(LS_KEY, JSON.stringify(session));
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderWelcome();
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      const age = (Date.now() - s.timestamp) / 1000 / 60;
+      if (age < 90 && confirm('Une session en cours trouvée. Reprendre ?')) {
+        answers = s.answers;
+        current = s.current;
+        timeLeft = Math.max(s.timeLeft - Math.floor(age * 60), 0);
+        showScreen('quiz');
+        renderQuestion();
+        timerInterval = setInterval(tick, 1000);
+        return;
+      }
+    } catch(e) {}
+  }
+});
+
+function renderWelcome() {
+  const g = document.getElementById('domains-grid');
+  const counts = [8,8,8,8,8];
+  DOMAINS.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'domain-card';
+    div.innerHTML = `<div class="domain-dot" style="background:${d.dot}"></div><div class="domain-info"><strong>${d.name}</strong><span>Questions ${i*8+1}–${i*8+8}</span></div><span class="domain-count">${counts[i]}q</span>`;
+    g.appendChild(div);
+  });
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startTest() {
+  localStorage.removeItem(LS_KEY);
+  answers = new Array(40).fill(null);
+  current = 0;
+  timeLeft = 45 * 60;
+  showScreen('quiz');
+  renderQuestion();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function tick() {
+  timeLeft--;
+  saveToLS();
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = m + ':' + String(s).padStart(2,'0');
+  el.className = 'timer-badge' + (timeLeft < 60 ? ' danger' : timeLeft < 300 ? ' warn' : '');
+  if (timeLeft <= 0) { clearInterval(timerInterval); finishTest(); }
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = QUESTIONS[current];
+  document.getElementById('q-counter').textContent = (current+1) + ' / 40';
+  document.getElementById('prog-fill').style.width = ((current+1)/40*100) + '%';
+
+  const dom = DOMAINS[q.d];
+  const tag = document.getElementById('cat-tag');
+  tag.textContent = dom.name;
+  tag.style.background = dom.color + '18';
+  tag.style.color = dom.color;
+  tag.style.border = '1px solid ' + dom.color + '40';
+
+  const diff = DIFFICULTY[current];
+  const dtag = document.getElementById('diff-tag');
+  const diffColor = diff.includes('Expert') ? '#f87171' : diff==='Avancé' ? '#fb923c' : diff==='Moyen' ? '#f4c84a' : '#4ade80';
+  dtag.innerHTML = `<span style="color:${diffColor}">${diff}</span>`;
+
+  const qEl = document.getElementById('q-text');
+  qEl.innerHTML = marked.parse ? marked.parse(q.q) : q.q;
+
+  const codeEl = document.getElementById('q-code');
+  if (q.code) { codeEl.style.display='block'; codeEl.textContent = q.code; }
+  else { codeEl.style.display='none'; }
+
+  // SQL Simulator on SQL questions with code
+  const simWrap = document.getElementById('sql-sim-wrap');
+  simWrap.style.display = 'none';
+  simWrap.innerHTML = '';
+  if (q.d === 1 && q.code && !q.code.startsWith('--')) {
+    simWrap.style.display = 'block';
+    const simId = 'sql-out-' + current;
+    simWrap.innerHTML = `
+      <div class="sql-sim">
+        <div class="sql-sim-header"><span>▶</span> Simulateur SQL — testez votre requête</div>
+        <textarea id="sql-in-${current}" placeholder="Écrivez votre requête SELECT...">${q.code}</textarea>
+        <button class="sql-run-btn" onclick="runSQL(document.getElementById('sql-in-${current}').value, document.getElementById('${simId}'))">Exécuter</button>
+        <div class="sql-result" id="${simId}"><span style="color:var(--muted)">Cliquez sur Exécuter pour voir les résultats</span></div>
+      </div>`;
+  }
+
+  const letters = ['A','B','C','D'];
+  const optsEl = document.getElementById('q-opts');
+  optsEl.innerHTML = q.opts.map((o, i) =>
+    `<button class="opt" onclick="selectAnswer(${i})"><span class="opt-letter">${letters[i]}</span><span>${o}</span></button>`
+  ).join('');
+
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('btn-skip').style.display = 'inline-flex';
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  answers[current] = i;
+  saveToLS();
+  const q = QUESTIONS[current];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.ans) b.classList.add('correct');
+    else if (idx === i && i !== q.ans) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (i === q.ans ? 'ok' : 'ko');
+  const icon = i === q.ans ? '✓ Correct — ' : '✗ Incorrect — ';
+  fb.innerHTML = icon + (marked.parse ? marked.parse(q.exp) : q.exp);
+  document.getElementById('btn-next').style.display = 'inline-flex';
+  document.getElementById('btn-skip').style.display = 'none';
+}
+
+function skipQ() {
+  answers[current] = -1;
+  saveToLS();
+  if (current < 39) { current++; renderQuestion(); }
+  else finishTest();
+}
+
+function nextQ() {
+  if (current < 39) { current++; renderQuestion(); }
+  else finishTest();
+}
+
+function finishTest() {
+  clearInterval(timerInterval);
+  localStorage.removeItem(LS_KEY);
+  showScreen('results');
+  renderResults();
+}
+
+// ===== RESULTS =====
+function renderResults() {
+  const total = answers.filter((a, i) => a === QUESTIONS[i].ans).length;
+  const pct = Math.round(total / 40 * 100);
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('score-lbl').textContent = total + ' / 40';
+  const circle = document.getElementById('score-circle');
+  const color = pct >= 70 ? '#4ade80' : pct >= 45 ? '#f4c84a' : '#f87171';
+  circle.style.borderColor = color;
+  circle.querySelector('.pct').style.color = color;
+
+  const vb = document.getElementById('verdict-box');
+  if (pct >= 70) {
+    vb.style.background = 'rgba(74,222,128,0.1)'; vb.style.color = '#4ade80';
+    vb.style.border = '1px solid rgba(74,222,128,0.25)';
+    vb.textContent = '✓ Prérequis validés — Vous êtes prêt(e) pour la formation Power BI';
+  } else if (pct >= 45) {
+    vb.style.background = 'rgba(244,200,74,0.1)'; vb.style.color = '#f4c84a';
+    vb.style.border = '1px solid rgba(244,200,74,0.25)';
+    vb.textContent = '⚠ Prérequis partiels — Révisions ciblées recommandées';
+  } else {
+    vb.style.background = 'rgba(248,113,113,0.1)'; vb.style.color = '#f87171';
+    vb.style.border = '1px solid rgba(248,113,113,0.25)';
+    vb.textContent = '✗ Prérequis insuffisants — Bases à consolider avant la formation';
+  }
+
+  // Domain bars
+  const barsEl = document.getElementById('domain-bars-content');
+  barsEl.innerHTML = DOMAINS.map((dom, di) => {
+    const correct = QUESTIONS.slice(di*8, di*8+8).filter((q, qi) => answers[di*8+qi] === q.ans).length;
+    const p = Math.round(correct / 8 * 100);
+    const barColor = p >= 70 ? '#4ade80' : p >= 45 ? '#f4c84a' : '#f87171';
+    return `<div class="bar-row">
+      <span class="bar-label">${dom.name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${barColor}"></div></div>
+      <span class="bar-score">${correct}/8</span>
+    </div>`;
+  }).join('');
+
+  // Recommendations
+  const weakDomains = DOMAINS.filter((d, i) => {
+    const correct = QUESTIONS.slice(i*8, i*8+8).filter((q, qi) => answers[i*8+qi] === q.ans).length;
+    return correct < 5;
+  });
+  const recoEl = document.getElementById('reco-cards');
+  recoEl.innerHTML = '';
+  if (weakDomains.length > 0) {
+    const card = document.createElement('div');
+    card.className = 'reco-card';
+    card.innerHTML = `<h4>DOMAINES À RENFORCER</h4><p>${weakDomains.map(d=>`• ${d.name}`).join('<br>')}</p>`;
+    recoEl.appendChild(card);
+  }
+  const card2 = document.createElement('div');
+  card2.className = 'reco-card';
+  const timeSpent = Math.round((45*60 - timeLeft) / 60);
+  card2.innerHTML = `<h4>STATISTIQUES</h4><p>Score : <strong>${pct}%</strong><br>Temps utilisé : ~${timeSpent} min<br>Questions passées : ${answers.filter(a=>a===-1).length}</p>`;
+  recoEl.appendChild(card2);
+}
+
+function showReview() {
+  showScreen('review');
+  const letters = ['A','B','C','D'];
+  const el = document.getElementById('review-items');
+  el.innerHTML = QUESTIONS.map((q, i) => {
+    const ua = answers[i];
+    const pass = ua === q.ans;
+    const skip = ua === -1;
+    return `<div class="rev-item ${skip ? 'skip' : pass ? 'pass' : 'fail'}">
+      <div class="rev-q"><strong>${i+1}.</strong> ${q.q.replace(/\*\*/g,'')}</div>
+      <div class="rev-ans">
+        ${skip ? '<span style="color:var(--muted)">Passée</span>' :
+          `Votre réponse : <span class="${pass?'ok-txt':'ko-txt'}">${letters[ua]}. ${q.opts[ua]}</span>`}
+        ${!pass && !skip ? `<br>Bonne réponse : <span class="ok-txt">${letters[q.ans]}. ${q.opts[q.ans]}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showResults() { showScreen('results'); }
+
+function restartTest() {
+  if (confirm('Recommencer le test depuis le début ?')) { clearInterval(timerInterval); showScreen('welcome'); }
+}
+
+// ===== PDF GENERATION =====
+async function generatePDF() {
+  const btn = document.querySelector('.btn-gold');
+  btn.textContent = '⏳ Génération...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const W = 210, M = 18, CW = W - M*2;
+    let y = 0;
+
+    const addPage = () => { doc.addPage(); y = 20; };
+    const checkPage = (h) => { if (y + h > 270) addPage(); };
+
+    // Colors
+    const C = {
+      bg: [14,15,19], surface: [22,24,31], accent: [108,142,255],
+      gold: [244,200,74], green: [74,222,128], red: [248,113,113],
+      amber: [251,146,60], white: [232,233,239], muted: [122,125,142],
+      border: [40,44,60]
+    };
+
+    // Page 1 — Cover
+    doc.setFillColor(...C.bg);
+    doc.rect(0, 0, W, 297, 'F');
+
+    // Accent bar top
+    doc.setFillColor(...C.accent);
+    doc.rect(0, 0, W, 2, 'F');
+
+    y = 40;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...C.muted);
+    doc.text('ÉVALUATION DES PRÉREQUIS', W/2, y, {align:'center'});
+    y += 12;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(26);
+    doc.setTextColor(...C.white);
+    doc.text('Data Analyst', W/2, y, {align:'center'});
+    y += 12;
+    doc.setFontSize(26);
+    doc.setTextColor(...C.gold);
+    doc.text('Power BI', W/2, y, {align:'center'});
+    y += 20;
+
+    // Score circle simulation
+    const total = answers.filter((a,i) => a===QUESTIONS[i].ans).length;
+    const pct = Math.round(total/40*100);
+    const scoreColor = pct>=70 ? C.green : pct>=45 ? C.amber : C.red;
+    doc.setDrawColor(...scoreColor);
+    doc.setLineWidth(2);
+    doc.circle(W/2, y+18, 22);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(22);
+    doc.setTextColor(...scoreColor);
+    doc.text(pct+'%', W/2, y+20, {align:'center'});
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...C.muted);
+    doc.text(total+' / 40', W/2, y+28, {align:'center'});
+    y += 56;
+
+    // Verdict
+    const verdictText = pct>=70 ? 'Prérequis validés — Prêt(e) pour la formation'
+      : pct>=45 ? 'Prérequis partiels — Révisions ciblées recommandées'
+      : 'Prérequis insuffisants — Bases à consolider';
+    doc.setFillColor(...(pct>=70?[74,222,128,30]:pct>=45?[244,200,74,30]:[248,113,113,30]).slice(0,3), 0.15);
+    doc.setDrawColor(...scoreColor);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(M, y, CW, 12, 3, 3, 'FD');
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...scoreColor);
+    doc.text(verdictText, W/2, y+8, {align:'center'});
+    y += 22;
+
+    // Stats row
+    const stats = [
+      ['Score', pct+'%'],
+      ['Bonnes réponses', total+'/40'],
+      ['Passées', answers.filter(a=>a===-1).length+''],
+      ['Temps utilisé', Math.round((45*60-timeLeft)/60)+' min']
+    ];
+    const sw = CW/4;
+    stats.forEach((s,i) => {
+      const x = M + i*sw + sw/2;
+      doc.setFillColor(...C.surface);
+      doc.roundedRect(M+i*sw, y, sw-3, 18, 2, 2, 'F');
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...C.muted);
+      doc.text(s[0], x, y+7, {align:'center'});
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(12);
+      doc.setTextColor(...C.white);
+      doc.text(s[1], x, y+15, {align:'center'});
+    });
+    y += 28;
+
+    // Domain results
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...C.muted);
+    doc.text('RÉSULTATS PAR DOMAINE', M, y);
+    y += 7;
+    DOMAINS.forEach((dom, di) => {
+      const correct = QUESTIONS.slice(di*8,di*8+8).filter((q,qi)=>answers[di*8+qi]===q.ans).length;
+      const p = correct/8;
+      const bc = p>=0.7?C.green:p>=0.5?C.amber:C.red;
+      doc.setFillColor(...C.surface);
+      doc.roundedRect(M, y, CW, 9, 2, 2, 'F');
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...C.white);
+      doc.text(dom.name, M+4, y+6);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(...bc);
+      doc.text(correct+'/8', W-M-4, y+6, {align:'right'});
+      // Bar
+      doc.setFillColor(40,44,60);
+      doc.roundedRect(M+95, y+3, 60, 3, 1, 1, 'F');
+      doc.setFillColor(...bc);
+      doc.roundedRect(M+95, y+3, 60*p, 3, 1, 1, 'F');
+      y += 11;
+    });
+
+    // Date & footer
+    y = 270;
+    doc.setFillColor(...C.accent);
+    doc.rect(0, 295, W, 2, 'F');
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...C.muted);
+    doc.text('Généré le ' + new Date().toLocaleDateString('fr-FR', {day:'2-digit',month:'long',year:'numeric'}), M, y);
+    doc.text('Test Prérequis Power BI', W-M, y, {align:'right'});
+
+    // Page 2 — Detailed correction
+    addPage();
+    doc.setFillColor(...C.bg);
+    doc.rect(0,0,W,297,'F');
+    doc.setFillColor(...C.accent);
+    doc.rect(0,0,W,2,'F');
+
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(14);
+    doc.setTextColor(...C.white);
+    doc.text('Correction détaillée', M, y);
+    y += 12;
+
+    const letters = ['A','B','C','D'];
+    for (let i = 0; i < 40; i++) {
+      const q = QUESTIONS[i];
+      const ua = answers[i];
+      const pass = ua === q.ans;
+      const skip = ua === -1;
+      const itemH = 20;
+      checkPage(itemH);
+
+      const lineColor = skip ? C.muted : pass ? C.green : C.red;
+      doc.setFillColor(...C.surface);
+      doc.roundedRect(M, y, CW, itemH-2, 2, 2, 'F');
+      doc.setFillColor(...lineColor);
+      doc.rect(M, y, 2, itemH-2, 'F');
+
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(8);
+      doc.setTextColor(...C.muted);
+      doc.text('Q'+String(i+1).padStart(2,'0'), M+5, y+6);
+
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...C.white);
+      const qLine = q.q.replace(/\*\*/g,'').substring(0, 80) + (q.q.length>80?'…':'');
+      doc.text(qLine, M+18, y+6);
+
+      if (!skip) {
+        doc.setFontSize(7.5);
+        doc.setTextColor(...(pass?C.green:C.red));
+        doc.text((pass?'✓ ':'')+letters[ua]+'. '+q.opts[ua].substring(0,45), M+18, y+13);
+      } else {
+        doc.setFontSize(7.5);
+        doc.setTextColor(...C.muted);
+        doc.text('Passée', M+18, y+13);
+      }
+      if (!pass && !skip) {
+        doc.setTextColor(...C.green);
+        doc.text('→ '+letters[q.ans]+'. '+q.opts[q.ans].substring(0,45), M+80, y+13);
+      }
+      y += itemH;
+    }
+
+    doc.save('rapport_prerequis_powerbi_' + new Date().toISOString().slice(0,10) + '.pdf');
+  } catch(e) {
+    console.error(e);
+    alert('Erreur lors de la génération du PDF : ' + e.message);
+  }
+  btn.textContent = '⬇ Télécharger le rapport PDF';
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
